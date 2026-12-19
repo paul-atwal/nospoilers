@@ -122,8 +122,10 @@ publication and retains per-game progress. Control items named
 GSI; do not clear these or run a production correction as routine diagnosis. Do
 not clear a valid confirmed rating when the source is unavailable. GitHub can
 disable scheduled workflows in a public repository after 60 days without
-repository activity; if that happens, re-enable `reconcile-ratings.yml` and run
-manual `verify` before relying on its schedule.
+repository activity. `keepalive.yml` re-enables `reconcile-ratings.yml` and
+itself through the API on the first of each month. If the schedule is disabled
+anyway, re-enable `reconcile-ratings.yml` and run manual `verify` before relying
+on its schedule.
 
 ## Preseason and manual reconciliation
 

@@ -1,0 +1,37 @@
+name: Keep scheduled workflows enabled
+
+# GitHub disables schedule triggers in a public repository after 60 days
+# without repository activity. Re-enabling through the API each month keeps
+# the reconciliation schedule, and this keepalive, running through quiet
+# stretches such as the offseason.
+on:
+  schedule:
+    - cron: "41 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: keepalive-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    name: Re-enable scheduled workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-enable scheduled workflows
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for workflow in reconcile-ratings.yml keepalive.yml; do
+            gh api --method PUT "repos/$REPOSITORY/actions/workflows/$workflow/enable"
+            state="$(gh api "repos/$REPOSITORY/actions/workflows/$workflow" --jq .state)"
+            echo "$workflow: $state"
+            [[ "$state" == active ]]
+          done
